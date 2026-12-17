@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>國際本科申請結果</title>
+<style>body{margin:0;background:#f3f5f2;color:#173737;font:17px/1.7 system-ui}main{max-width:680px;margin:12vh auto;padding:32px}small{color:#096f64;letter-spacing:.18em}h1{font-size:clamp(28px,5vw,44px)}section{background:white;border-radius:14px;padding:22px;border-top:4px solid #168975}b{color:#006555}</style>
+<main><small>ADMISSION DATA　/　2016–2026</small><h1>國際本科申請結果</h1><section><b>46,075 筆申請　 · 　116 所大學</b><p>資料來源為 Reddit 公開自述。發帖年份與入學年可能不同，樣本不能用來推算錄取率。</p><div id="status">資料已加密。請使用電郵內的完整連結開啟。</div></section></main>
+<script>
+async function unlock(){
+const hash=location.hash.slice(1),msg=document.getElementById('status')
+if(!/^[0-9a-f]{64}$/.test(hash))return
+try{
+msg.textContent='正在載入資料…'
+const key=await crypto.subtle.importKey('raw',Uint8Array.from(hash.match(/../g),s=>parseInt(s,16)),'AES-GCM',false,['decrypt'])
+const res=await fetch('./archive.bin')
+if(!res.ok)throw Error()
+const bytes=new Uint8Array(await res.arrayBuffer())
+const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))
+const files=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+let page=files['index.html'].replace('<meta charset=utf-8>','<meta charset=utf-8><meta name="referrer" content="no-referrer">')
+for(const [path,content] of Object.entries(files)){
+if(path==='index.html')continue
+const report=path.endsWith('.html')
+const href=URL.createObjectURL(new Blob([content],{type:report?'text/html;charset=utf-8':path.endsWith('csv')?'text/csv;charset=utf-8':'text/plain;charset=utf-8'}))
+page=page.replace('href="'+path+'"','href="'+href+'" '+(report?'target="_blank" rel="noreferrer"':'download="'+path+'"'))
+}
+document.open();document.write(page);document.close()
+}catch(e){msg.textContent='未能開啟資料。請在最新版 Safari 或 Chrome 重新開啟電郵中的完整連結。'}
+}
+unlock()
+</script></html>
